@@ -5,3 +5,7 @@ __pycache__/
 .env
 .vscode/
 dist/
+
+# v3 run outputs and potentially private inputs
+v3/runs/
+v3/private_inputs/
