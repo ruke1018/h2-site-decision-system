@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수소충전소 최적 입지 의사결정 시스템 v2 (Naver Maps 연동) | H2-Site Decision v2</title>
+  <link rel="stylesheet" href="./styles.css?v=2.0" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div>
+        <div class="brand-title">
+          수소충전소 최적 입지 의사결정 시스템
+          <span class="brand-badge">v2.0 · Naver Maps 연동</span>
+        </div>
+        <div class="brand-sub">
+          수요(H3 공간·ML) · 수익성(10년 DCF) · 안전·인허가(KGS 5대 법규) + 네이버 지도(위성·지적편집도·안전반경)
+        </div>
+      </div>
+      <div class="meta-pills" id="meta-pills"></div>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="overview">1. 경영진 요약</button>
+      <button class="nav-tab" data-tab="map">2. 네이버 지도 &amp; H3 Top 5</button>
+      <button class="nav-tab" data-tab="model">3. 예측모델 &amp; 법규 필터</button>
+      <button class="nav-tab" data-tab="finance">4. 투자비·수익성 시뮬레이터</button>
+      <button class="nav-tab" data-tab="memo">5. Top 5 추천근거 &amp; 리스크</button>
+      <button class="nav-tab" data-tab="checklist">6. 실제 현장검토 체크리스트</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="disclaimer-banner" id="disclaimer-banner"></div>
+
+    <!-- TAB 1: Executive Overview -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-grid" id="overview-kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">후보지 필터링 퍼널 (30개 → Top 5)</div>
+              <div class="card-desc">KGS 안전거리·용도지역·도로·면적 5대 규칙으로 인허가 불가 부지 36.7% 사전 차단</div>
+            </div>
+          </div>
+          <div id="chart-funnel"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">권역별 H3 미충족 수요 vs 기존 충전소 분포</div>
+              <div class="card-desc">수도권 남부–충청권 12개 시군구 168개 H3 격자(Res 7) 공간 수급 진단</div>
+            </div>
+          </div>
+          <div id="chart-region-gap"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">최종 추천 후보지 Top 5 스코어카드 (기본 시나리오: 국고보조금 50%)</div>
+            <div class="card-desc">종합점수 = 수요(30%) + 재무(35%) + 인허가·안전(20%) + 인프라·확장성(15%)</div>
+          </div>
+          <span class="badge badge-info">SQL View: vw_executive_top5</span>
+        </div>
+        <div class="table-wrap">
+          <table id="table-top5-summary"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">v2 업그레이드: 2단계 입지 검증 체계 (광역 벡터 GIS × 네이버 지적·위성 정밀검토)</div>
+            <div class="card-desc">API 키 미입력·오프라인 시에도 절대 깨지지 않는 듀얼 엔진 아키텍처</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>검토 단계</th>
+                <th>사용 지도 엔진</th>
+                <th>핵심 확인 항목</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1단계: 광역 스크리닝</strong></td>
+                <td><span class="badge badge-info">자체 내장 벡터 GIS (항시 작동)</span></td>
+                <td>수도권 남부–충청권 5대 고속도로망, 168개 H3 수요공백, 30→Top 5 분포 진단</td>
+              </tr>
+              <tr>
+                <td><strong>2단계: 필지·안전 정밀검토</strong></td>
+                <td><span class="badge badge-naver">네이버 지도 API v3 (위성·지적편집도)</span></td>
+                <td>실제 도로폭·진입각, <strong>지적편집도(지번·경계)</strong>, <strong>30m 1종 보호시설 안전거리 원</strong> &amp; <strong>300m 민원 반경 원</strong> 실사</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Dual-Engine Naver Map & H3 Top 5 -->
+    <section id="tab-map" class="tab-panel">
+      <!-- Naver Maps v3 Connection Bar -->
+      <div class="naver-bar">
+        <div class="naver-bar-top">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="naver-logo-pill">N</span>
+            <div>
+              <div style="font-weight:800;font-size:14px;color:#0f2942;">네이버 지도 API v3 연동 (일반 · 위성 · 지적편집도 · 30m/300m 안전반경)</div>
+              <div id="naver-status-text" style="font-size:12px;color:#475569;">현재: 자체 내장 벡터 GIS 모드 (Client ID 입력 시 즉시 네이버 실지도로 전환)</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <input type="text" id="input-ncp-key" class="naver-input" placeholder="NCP Client ID (ncpKeyId) 붙여넣기" autocomplete="off" />
+            <button class="btn btn-sm btn-naver" id="btn-connect-naver">네이버 지도 연결</button>
+            <button class="btn btn-sm" id="btn-use-vector">내장 벡터지도로</button>
+            <button class="btn btn-sm" id="btn-toggle-guide">발급 가이드</button>
+          </div>
+        </div>
+
+        <div id="naver-guide-box" class="naver-guide-box" style="display:none;">
+          <strong>네이버 지도 API 키(ncpKeyId) 3분 무료 발급 및 연결 방법:</strong>
+          <ol style="margin:6px 0 6px 18px;line-height:1.65;">
+            <li><strong>네이버 클라우드 플랫폼(ncloud.com)</strong> 콘솔 로그인 → <code>Services &gt; Application Services &gt; Maps</code> 이동</li>
+            <li><strong>Application 등록</strong> → API 선택에서 <code>Web Dynamic Map</code> 체크</li>
+            <li><strong>Web 서비스 URL</strong>에 현재 접속 주소 등록: <code id="guide-origin-url">http://127.0.0.1:4174</code> (및 <code>http://localhost:4174</code>)</li>
+            <li>생성된 <strong>Client ID</strong>를 위 입력창에 붙여넣고 <strong>[네이버 지도 연결]</strong> 클릭 (브라우저에 자동 저장되며, <code>naver_config.js</code>에 적어두면 영구 고정됩니다)</li>
+          </ol>
+          <div style="font-size:11.5px;color:#92400e;">※ 주의: 네이버 지도 API는 보안 정책상 <code>file://</code> 직접 열기에서는 인증되지 않으며, <code>실행하기_v2_네이버지도.bat</code>(<code>http://127.0.0.1:4174</code>) 또는 GitHub Pages/Vercel HTTPS 배포 주소에서 정상 작동합니다.</div>
+        </div>
+      </div>
+
+      <div class="grid-map">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">H3 수요공백 히트맵 &amp; 후보지 Top 5 공간 지도</div>
+              <div class="card-desc" id="map-mode-note">자체 내장 한국 광역 벡터 GIS 지도 (외부 의존 0)</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <!-- Naver-only controls (auto-shown when Naver Map is active) -->
+              <div id="naver-only-controls" style="display:none;gap:6px;align-items:center;flex-wrap:wrap;">
+                <select id="naver-map-type" class="btn btn-sm">
+                  <option value="NORMAL">일반지도</option>
+                  <option value="HYBRID">위성+라벨</option>
+                  <option value="TERRAIN">지형도</option>
+                </select>
+                <label class="layer-toggle" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46;">
+                  <input type="checkbox" id="lyr-cadastral" /> 지적편집도
+                </label>
+                <label class="layer-toggle" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;">
+                  <input type="checkbox" id="lyr-safety-rings" checked /> 30m·300m 안전반경
+                </label>
+                <button class="btn btn-sm btn-naver" id="btn-parcel-zoom">선택부지 필지정밀(Z16)</button>
+              </div>
+              <button class="btn btn-sm" id="btn-zoom-in">+ 확대</button>
+              <button class="btn btn-sm" id="btn-zoom-out">− 축소</button>
+              <button class="btn btn-sm btn-primary" id="btn-reset-map">전체 권역 보기</button>
+            </div>
+          </div>
+          <div class="layer-controls">
+            <label class="layer-toggle"><input type="checkbox" id="lyr-h3" checked /> H3 수요공백 격자 (168)</label>
+            <label class="layer-toggle"><input type="checkbox" id="lyr-highways" checked /> 고속도로망 (벡터)</label>
+            <label class="layer-toggle"><input type="checkbox" id="lyr-existing" checked /> 기존 충전소 (24)</label>
+            <label class="layer-toggle"><input type="checkbox" id="lyr-fail" checked /> 법규 탈락 FAIL (11)</label>
+            <label class="layer-toggle"><input type="checkbox" id="lyr-other" /> 기타 통과 후보 (14)</label>
+            <label class="layer-toggle"><input type="checkbox" id="lyr-top5" checked /> 최종 Top 5</label>
+          </div>
+          <div id="map-container"></div>
+          <div class="map-legend">
+            <span><i class="legend-dot" style="background:#dc2626;"></i>H3 Tier 1 핵심공백 (≥65점)</span>
+            <span><i class="legend-dot" style="background:#f59e0b;"></i>H3 Tier 2 보완필요 (38~64점)</span>
+            <span><i class="legend-dot" style="background:#94a3b8;"></i>H3 Tier 3 균형 (&lt;38점)</span>
+            <span><i class="legend-dot" style="background:#0284c7;border-radius:50%;"></i>최종 Top 5 추천</span>
+            <span><i class="legend-dot" style="background:#10b981;border-radius:50%;"></i>기존 충전소 (24)</span>
+            <span><i class="legend-dot" style="background:#ef4444;border-radius:50%;"></i>법규 탈락 Hard Fail (11)</span>
+            <span><i class="legend-dot" style="background:transparent;border:2px solid #dc2626;border-radius:50%;"></i>30m 보호시설 안전원 / 300m 민원원</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0; max-height:760px; overflow-y:auto;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">후보지 Top 5 빠른 탐색</div>
+              <div class="card-desc">클릭 시 지도 이동 · 네이버 지도/토지이음 바로 열기</div>
+            </div>
+          </div>
+          <div id="map-top5-list"></div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <div id="map-selected-detail"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Demand Model & Regulatory Audit -->
+    <section id="tab-model" class="tab-panel">
+      <div class="kpi-grid" id="model-kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">충전량 예측 모델 변수 중요도 (표준화 회귀계수)</div>
+              <div class="card-desc">5-Fold GroupKFold Ridge Regression (L2 λ=1.2, 24개 충전소 576건 패널)</div>
+            </div>
+          </div>
+          <div id="chart-feat-imp"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">교차검증 실제값 vs 예측값 산점도 (Out-of-Fold)</div>
+              <div class="card-desc">대각선(y=x)에 가까울수록 예측 정확도 높음 (단위: 일 충전량 kg/일)</div>
+            </div>
+          </div>
+          <div id="chart-oof-scatter"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">30개 후보지 법규·도로·안전 제약조건 전수 감사표</div>
+            <div class="card-desc">고압가스법(KGS FP217)·국토계획법·도로법 5대 규칙 적용 및 조건부 보완비 산출</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="reg-filter-chips">
+            <button class="btn btn-sm active-chip" data-filter="ALL">전체 (30)</button>
+            <button class="btn btn-sm" data-filter="PASS">적합 PASS (10)</button>
+            <button class="btn btn-sm" data-filter="CONDITIONAL">조건부 CONDITIONAL (9)</button>
+            <button class="btn btn-sm" data-filter="FAIL">탈락 FAIL (11)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="table-reg-audit"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Financial Simulator -->
+    <section id="tab-finance" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">실시간 투자비·운영비·회수기간(10년 DCF) 시뮬레이터</div>
+            <div class="card-desc">국고보조금·수요 변동·판매단가·수소 매입원가 변화에 따른 NPV·IRR·회수기간·BEP 즉시 재계산 (WACC 7.5%)</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="sim-site-select" class="btn" style="font-weight:700;"></select>
+            <button class="btn btn-sm" data-preset="0">무보조 (0%)</button>
+            <button class="btn btn-sm btn-primary" data-preset="50">기본 보조 (50%)</button>
+            <button class="btn btn-sm" data-preset="70">상용 공모 (70%)</button>
+          </div>
+        </div>
+
+        <div class="sim-controls">
+          <div class="slider-group">
+            <label><span>국고보조금 비율</span><span id="val-subsidy">50%</span></label>
+            <input type="range" id="sl-subsidy" min="0" max="70" step="5" value="50" />
+          </div>
+          <div class="slider-group">
+            <label><span>예측 수요 변동률</span><span id="val-demand">0%</span></label>
+            <input type="range" id="sl-demand" min="-30" max="30" step="5" value="0" />
+          </div>
+          <div class="slider-group">
+            <label><span>판매단가 조정 (원/kg)</span><span id="val-price">0원</span></label>
+            <input type="range" id="sl-price" min="-1000" max="1500" step="100" value="0" />
+          </div>
+          <div class="slider-group">
+            <label><span>수소 매입원가 조정 (원/kg)</span><span id="val-cost">0원</span></label>
+            <input type="range" id="sl-cost" min="-1000" max="1000" step="100" value="0" />
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="sim-kpis"></div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card-title" style="margin-bottom:8px;">연차별 현금흐름(FCF) 및 누적 회수 곡선 (단위: 억 원)</div>
+            <div id="chart-cashflow"></div>
+          </div>
+          <div>
+            <div class="card-title" style="margin-bottom:8px;">CAPEX 구성 &amp; 3×3 민감도 매트릭스 (IRR %)</div>
+            <div id="sim-capex-breakdown" style="margin-bottom:14px;"></div>
+            <div class="table-wrap">
+              <table id="table-sensitivity"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Top 5 보조금 시나리오별 수익성 비교 (0% vs 50% vs 70%)</div>
+            <div class="card-desc">무보조 시 전 후보지 WACC(7.5%) 미달 — 보조금 매칭 및 배관·공유지 전략의 정량적 근거</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="table-finance-compare"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Top 5 Memo & Risks -->
+    <section id="tab-memo" class="tab-panel">
+      <div class="card" style="background:linear-gradient(135deg,#f8fafc,#eef6ff);">
+        <div class="card-title" style="margin-bottom:6px;">단계별 투자 집행 권고 (Phased Rollout Roadmap)</div>
+        <div style="font-size:13.5px;color:var(--ink-muted);">
+          <strong>• Phase 1 즉시 추진 (1~3위):</strong> 평택 고덕(배관·PASS) · 천안 성환(배관·PASS) · 음성 대소(공유지·PASS) — 합산 순투자비 <strong>97.2억</strong>, 합산 NPV <strong>+42.5억</strong>, 평균 IRR <strong>14.6%</strong><br />
+          <strong>• Phase 2 조건부 실사 후 추진 (4~5위):</strong> 안성 원곡(방호벽·심의 선행조건 +3.0억 반영) · 청주 오창(상용 70% 보조 공모 연계)<br />
+          <strong>• 원천 제외 (탈락 11개소):</strong> 주거·보전·상수원 용도위반, 1종 보호시설 이격 미달, 2차로 트레일러 진입불가 필지는 투자심의 상정 차단
+        </div>
+      </div>
+      <div id="memo-cards-container"></div>
+    </section>
+
+    <!-- TAB 6: Field Inspection Checklist -->
+    <section id="tab-checklist" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">실제 현장검토 체크리스트 (KGS 630건 기술검토 실무 기반 5단계 25항목)</div>
+            <div class="card-desc">데이터 분석 추천 입지의 현장 실사(Ground-Truth) 및 최종 투자심의 Go/No-Go Gate 점검 도구</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="chk-site-select" class="btn" style="font-weight:700;"></select>
+            <button class="btn btn-sm" id="btn-chk-prefill">모델 기준 자동초안</button>
+            <button class="btn btn-sm" id="btn-chk-reset">초기화</button>
+            <button class="btn btn-sm btn-primary" id="btn-chk-export">JSON 점검결과 내보내기</button>
+          </div>
+        </div>
+
+        <div id="chk-gate-banner" class="gate-banner gate-pending"></div>
+        <div class="table-wrap">
+          <table id="table-checklist"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    수요·수익성·안전·인허가를 결합한 수소충전소 최적 입지 의사결정 시스템 (H2-Site Decision System v2.0 · Naver Maps API v3 + Built-in Vector GIS Dual Engine)
+  </footer>
+
+  <script src="./naver_config.js?v=2.0"></script>
+  <script src="./data/dashboard_data.js?v=2.0"></script>
+  <script src="./app_v2.js?v=2.0"></script>
+</body>
+</html>

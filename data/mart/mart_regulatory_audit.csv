@@ -1,0 +1,31 @@
+﻿site_id,r1_protected_status,r2_zoning_status,r3_road_status,r4_area_status,r5_hazard_minwon_status,overall_reg_status,fail_reasons,conditional_remedies,remediation_capex_krw,regulatory_score
+CAND-01,PASS,PASS,PASS,PASS,PASS,PASS,-,-,0,99
+CAND-02,PASS,PASS,PASS,PASS,PASS,PASS,-,-,0,94.8
+CAND-03,CONDITIONAL,CONDITIONAL,PASS,PASS,PASS,CONDITIONAL,-,철근콘크리트 방호벽(높이 2m↑·두께 12cm↑) 설치(+2.2억) | 개발행위허가·도시계획위원회 심의 및 진입부 정비(+0.8억),300000000,63.6
+CAND-04,PASS,PASS,PASS,PASS,PASS,PASS,-,-,0,96.5
+CAND-05,PASS,PASS,PASS,PASS,PASS,PASS,-,-,0,99
+CAND-06,CONDITIONAL,CONDITIONAL,PASS,PASS,CONDITIONAL,CONDITIONAL,-,철근콘크리트 방호벽(높이 2m↑·두께 12cm↑) 설치(+2.2억) | 개발행위허가·도시계획위원회 심의 및 진입부 정비(+0.8억) | 저소음 압축기 패키징·방음차폐벽 및 주민설명회(+1.0억),400000000,54.1
+CAND-07,PASS,PASS,PASS,PASS,CONDITIONAL,CONDITIONAL,-,저소음 압축기 패키징·방음차폐벽 및 주민설명회(+1.0억),100000000,66.7
+CAND-08,PASS,PASS,PASS,PASS,PASS,PASS,-,-,0,99
+CAND-09,CONDITIONAL,PASS,PASS,PASS,CONDITIONAL,CONDITIONAL,-,철근콘크리트 방호벽(높이 2m↑·두께 12cm↑) 설치(+2.2억) | 저소음 압축기 패키징·방음차폐벽 및 주민설명회(+1.0억),320000000,53.8
+CAND-10,PASS,PASS,PASS,PASS,PASS,PASS,-,-,0,93.4
+CAND-11,PASS,PASS,PASS,PASS,PASS,PASS,-,-,0,92.5
+CAND-12,PASS,PASS,PASS,PASS,PASS,PASS,-,-,0,99
+CAND-13,PASS,PASS,PASS,PASS,PASS,PASS,-,-,0,99
+CAND-14,CONDITIONAL,CONDITIONAL,CONDITIONAL,PASS,PASS,CONDITIONAL,-,철근콘크리트 방호벽(높이 2m↑·두께 12cm↑) 설치(+2.2억) | 개발행위허가·도시계획위원회 심의 및 진입부 정비(+0.8억) | 가감속차로 확장 및 진·출입 동선 분리(+1.5억),450000000,58.8
+CAND-15,CONDITIONAL,CONDITIONAL,CONDITIONAL,PASS,PASS,CONDITIONAL,-,철근콘크리트 방호벽(높이 2m↑·두께 12cm↑) 설치(+2.2억) | 개발행위허가·도시계획위원회 심의 및 진입부 정비(+0.8억) | 가감속차로 확장 및 진·출입 동선 분리(+1.5억),450000000,59.7
+CAND-16,CONDITIONAL,CONDITIONAL,CONDITIONAL,PASS,CONDITIONAL,CONDITIONAL,-,철근콘크리트 방호벽(높이 2m↑·두께 12cm↑) 설치(+2.2억) | 개발행위허가·도시계획위원회 심의 및 진입부 정비(+0.8억) | 가감속차로 확장 및 진·출입 동선 분리(+1.5억) | 저소음 압축기 패키징·방음차폐벽 및 주민설명회(+1.0억),550000000,51
+CAND-17,PASS,PASS,PASS,PASS,PASS,PASS,-,-,0,99
+CAND-18,CONDITIONAL,CONDITIONAL,CONDITIONAL,PASS,CONDITIONAL,CONDITIONAL,-,철근콘크리트 방호벽(높이 2m↑·두께 12cm↑) 설치(+2.2억) | 개발행위허가·도시계획위원회 심의 및 진입부 정비(+0.8억) | 가감속차로 확장 및 진·출입 동선 분리(+1.5억) | 저소음 압축기 패키징·방음차폐벽 및 주민설명회(+1.0억),550000000,45
+CAND-19,CONDITIONAL,CONDITIONAL,CONDITIONAL,PASS,CONDITIONAL,CONDITIONAL,-,철근콘크리트 방호벽(높이 2m↑·두께 12cm↑) 설치(+2.2억) | 개발행위허가·도시계획위원회 심의 및 진입부 정비(+0.8억) | 가감속차로 확장 및 진·출입 동선 분리(+1.5억) | 저소음 압축기 패키징·방음차폐벽 및 주민설명회(+1.0억),550000000,45
+CAND-20,FAIL,FAIL,CONDITIONAL,PASS,FAIL,FAIL,"R1_보호시설이격미달(1종 11m, 방호벽 불가) | R2_용도지역부적합(제2종일반주거지역) | R5_초고민원위험(반경300m 민감시설 6개소)",가감속차로 확장 및 진·출입 동선 분리(+1.5억),150000000,0
+CAND-21,CONDITIONAL,CONDITIONAL,FAIL,PASS,CONDITIONAL,FAIL,"R3_진입도로부적합(2차로/8.5m, 회전반경 불가)",철근콘크리트 방호벽(높이 2m↑·두께 12cm↑) 설치(+2.2억) | 개발행위허가·도시계획위원회 심의 및 진입부 정비(+0.8억) | 저소음 압축기 패키징·방음차폐벽 및 주민설명회(+1.0억),400000000,0
+CAND-22,FAIL,PASS,FAIL,FAIL,FAIL,FAIL,"R1_보호시설이격미달(1종 14m, 방호벽 불가) | R3_진입도로부적합(4차로/18m, 회전반경 불가) | R4_부지면적미달(890㎡ < 최소 1200㎡) | R5_초고민원위험(반경300m 민감시설 5개소)",-,0,0
+CAND-23,FAIL,FAIL,PASS,PASS,FAIL,FAIL,"R1_보호시설이격미달(1종 13m, 방호벽 불가) | R2_용도지역부적합(제3종일반주거지역) | R5_초고민원위험(반경300m 민감시설 7개소)",-,0,0
+CAND-24,FAIL,FAIL,FAIL,FAIL,FAIL,FAIL,"R1_보호시설이격미달(1종 12m, 방호벽 불가) | R2_용도지역부적합(중심상업지역) | R3_진입도로부적합(6차로/25m, 회전반경 불가) | R4_부지면적미달(960㎡ < 최소 1200㎡) | R5_초고민원위험(반경300m 민감시설 6개소)",-,0,0
+CAND-25,PASS,FAIL,CONDITIONAL,PASS,PASS,FAIL,R2_용도지역부적합(보전녹지지역),가감속차로 확장 및 진·출입 동선 분리(+1.5억),150000000,0
+CAND-26,PASS,PASS,CONDITIONAL,PASS,FAIL,FAIL,R5_철도·위험설비이격미달(14m < 30m),가감속차로 확장 및 진·출입 동선 분리(+1.5억),150000000,0
+CAND-27,PASS,FAIL,FAIL,PASS,PASS,FAIL,"R2_용도지역부적합(농림지역) | R3_진입도로부적합(2차로/7.5m, 회전반경 불가)",-,0,0
+CAND-28,PASS,FAIL,CONDITIONAL,PASS,PASS,FAIL,R2_용도지역부적합(상수원보호구역),가감속차로 확장 및 진·출입 동선 분리(+1.5억),150000000,0
+CAND-29,FAIL,FAIL,CONDITIONAL,PASS,FAIL,FAIL,"R1_보호시설이격미달(1종 15m, 방호벽 불가) | R2_용도지역부적합(제1종일반주거지역) | R5_초고민원위험(반경300m 민감시설 5개소)",가감속차로 확장 및 진·출입 동선 분리(+1.5억),150000000,0
+CAND-30,FAIL,PASS,FAIL,FAIL,CONDITIONAL,FAIL,"R1_보호시설이격미달(1종 16m, 방호벽 불가) | R3_진입도로부적합(2차로/9m, 회전반경 불가) | R4_부지면적미달(840㎡ < 최소 1200㎡)",저소음 압축기 패키징·방음차폐벽 및 주민설명회(+1.0억),100000000,0

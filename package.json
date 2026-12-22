@@ -1,0 +1,22 @@
+{
+  "name": "h2-site-decision-system",
+  "version": "1.0.0",
+  "description": "수요·수익성·안전·인허가를 결합한 수소충전소 최적 입지 의사결정 시스템 (SQL + Python + H3 Spatial + Financial DCF + Web Dashboard + Executive Deck)",
+  "type": "module",
+  "scripts": {
+    "pipeline": "node scripts/run_pipeline.mjs",
+    "verify": "node scripts/verify_outputs.mjs",
+    "pptx": "node scripts/build_pptx.mjs",
+    "build": "node scripts/run_pipeline.mjs && node scripts/verify_outputs.mjs",
+    "build:all": "node scripts/run_pipeline.mjs && node scripts/verify_outputs.mjs && node scripts/build_pptx.mjs"
+  },
+  "keywords": [
+    "hydrogen-station",
+    "site-selection",
+    "h3-spatial",
+    "financial-feasibility",
+    "kgs-safety",
+    "portfolio"
+  ],
+  "license": "MIT"
+}

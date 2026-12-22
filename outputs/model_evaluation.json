@@ -1,0 +1,224 @@
+{
+  "model_version": "RIDGE-GKF5-v1.0",
+  "algorithm": "Ridge Regression (L2 Regularized OLS)",
+  "ridge_lambda": 1.2,
+  "cv_strategy": "5-Fold GroupKFold (by Station ID, n=24 stations / 576 station-months)",
+  "metrics": {
+    "cv_r2": 0.876,
+    "cv_rmse_kg_day": 76.1,
+    "cv_mae_kg_day": 57.4,
+    "cv_mape_pct": 12.7
+  },
+  "feature_importance": [
+    {
+      "feature": "상용대용량 여부",
+      "standardized_coef": 202.76,
+      "abs_importance": 202.76
+    },
+    {
+      "feature": "반경10km 수소버스·트럭",
+      "standardized_coef": 20.65,
+      "abs_importance": 20.65
+    },
+    {
+      "feature": "반경10km 승용수소차",
+      "standardized_coef": 13.66,
+      "abs_importance": 13.66
+    },
+    {
+      "feature": "최근접 경쟁충전소 거리(km)",
+      "standardized_coef": -12.75,
+      "abs_importance": 12.75
+    },
+    {
+      "feature": "배관연계 여부",
+      "standardized_coef": -11.25,
+      "abs_importance": 11.25
+    },
+    {
+      "feature": "산단·물류 밀집지수",
+      "standardized_coef": 7.24,
+      "abs_importance": 7.24
+    },
+    {
+      "feature": "경쟁 중력지수",
+      "standardized_coef": -3.74,
+      "abs_importance": 3.74
+    },
+    {
+      "feature": "주변 일평균 교통량(AADT)",
+      "standardized_coef": -1.38,
+      "abs_importance": 1.38
+    }
+  ],
+  "oof_scatter": [
+    {
+      "station_id": "ST-01",
+      "station_name": "평택 팽성 수소충전소",
+      "actual_daily_kg": 336,
+      "pred_daily_kg": 331.6,
+      "error_kg": -4.4
+    },
+    {
+      "station_id": "ST-06",
+      "station_name": "안성 경부하행 휴게소충전소",
+      "actual_daily_kg": 268.8,
+      "pred_daily_kg": 311.7,
+      "error_kg": 42.9
+    },
+    {
+      "station_id": "ST-11",
+      "station_name": "아산 인주 산업충전소",
+      "actual_daily_kg": 604.6,
+      "pred_daily_kg": 738.3,
+      "error_kg": 133.7
+    },
+    {
+      "station_id": "ST-16",
+      "station_name": "대전 낭월 남부충전소",
+      "actual_daily_kg": 286.1,
+      "pred_daily_kg": 280.4,
+      "error_kg": -5.7
+    },
+    {
+      "station_id": "ST-21",
+      "station_name": "진천 덕산 소형충전소",
+      "actual_daily_kg": 249.6,
+      "pred_daily_kg": 282.5,
+      "error_kg": 32.9
+    },
+    {
+      "station_id": "ST-02",
+      "station_name": "평택항 상용 수소교통기지",
+      "actual_daily_kg": 676.3,
+      "pred_daily_kg": 681.1,
+      "error_kg": 4.8
+    },
+    {
+      "station_id": "ST-07",
+      "station_name": "천안 시청권 수소충전소",
+      "actual_daily_kg": 336,
+      "pred_daily_kg": 454.9,
+      "error_kg": 118.9
+    },
+    {
+      "station_id": "ST-12",
+      "station_name": "세종 어진 정부청사충전소",
+      "actual_daily_kg": 326.4,
+      "pred_daily_kg": 411,
+      "error_kg": 84.6
+    },
+    {
+      "station_id": "ST-17",
+      "station_name": "대전 자운대 서북충전소",
+      "actual_daily_kg": 326.4,
+      "pred_daily_kg": 393.2,
+      "error_kg": 66.8
+    },
+    {
+      "station_id": "ST-22",
+      "station_name": "음성 생극 외곽충전소",
+      "actual_daily_kg": 262.2,
+      "pred_daily_kg": 249.9,
+      "error_kg": -12.3
+    },
+    {
+      "station_id": "ST-03",
+      "station_name": "평택 송탄 도심충전소",
+      "actual_daily_kg": 303,
+      "pred_daily_kg": 305.9,
+      "error_kg": 2.9
+    },
+    {
+      "station_id": "ST-08",
+      "station_name": "천안 입장 경부휴게소",
+      "actual_daily_kg": 279.1,
+      "pred_daily_kg": 304.1,
+      "error_kg": 25
+    },
+    {
+      "station_id": "ST-13",
+      "station_name": "세종 대평 버스차고지충전소",
+      "actual_daily_kg": 864,
+      "pred_daily_kg": 791.9,
+      "error_kg": -72.1
+    },
+    {
+      "station_id": "ST-18",
+      "station_name": "청주 내수 북부충전소",
+      "actual_daily_kg": 325.8,
+      "pred_daily_kg": 284.5,
+      "error_kg": -41.3
+    },
+    {
+      "station_id": "ST-23",
+      "station_name": "충주 연수 도심충전소",
+      "actual_daily_kg": 787.2,
+      "pred_daily_kg": 600.1,
+      "error_kg": -187.1
+    },
+    {
+      "station_id": "ST-04",
+      "station_name": "용인 기흥 복합충전소",
+      "actual_daily_kg": 344.3,
+      "pred_daily_kg": 287.7,
+      "error_kg": -56.6
+    },
+    {
+      "station_id": "ST-09",
+      "station_name": "천안 풍세 산단충전소",
+      "actual_daily_kg": 674.5,
+      "pred_daily_kg": 764.6,
+      "error_kg": 90.1
+    },
+    {
+      "station_id": "ST-14",
+      "station_name": "대전 학하 도심충전소",
+      "actual_daily_kg": 345.6,
+      "pred_daily_kg": 313.8,
+      "error_kg": -31.8
+    },
+    {
+      "station_id": "ST-19",
+      "station_name": "청주 도원 서부충전소",
+      "actual_daily_kg": 336,
+      "pred_daily_kg": 327.9,
+      "error_kg": -8.1
+    },
+    {
+      "station_id": "ST-24",
+      "station_name": "제천 봉양 서부충전소",
+      "actual_daily_kg": 249.6,
+      "pred_daily_kg": 273.8,
+      "error_kg": 24.2
+    },
+    {
+      "station_id": "ST-05",
+      "station_name": "용인 에버랜드 외곽충전소",
+      "actual_daily_kg": 288,
+      "pred_daily_kg": 336.9,
+      "error_kg": 48.9
+    },
+    {
+      "station_id": "ST-10",
+      "station_name": "아산 초사 도심충전소",
+      "actual_daily_kg": 326.4,
+      "pred_daily_kg": 361.9,
+      "error_kg": 35.5
+    },
+    {
+      "station_id": "ST-15",
+      "station_name": "대전 신대 상용충전소",
+      "actual_daily_kg": 874.5,
+      "pred_daily_kg": 715.3,
+      "error_kg": -159.2
+    },
+    {
+      "station_id": "ST-20",
+      "station_name": "청주 가로수길 복합충전소",
+      "actual_daily_kg": 844.8,
+      "pred_daily_kg": 757.4,
+      "error_kg": -87.4
+    }
+  ]
+}

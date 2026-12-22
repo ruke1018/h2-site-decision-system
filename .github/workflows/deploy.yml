@@ -1,0 +1,59 @@
+name: Build, Verify & Deploy H2-Site Decision System (v1 + v2)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-verify-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (v22+ with native node:sqlite)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run Analytical Pipeline (SQLite Mart + H3 + Ridge ML + KGS Rules + 10Y DCF)
+        run: node scripts/run_pipeline.mjs
+
+      - name: Run Automated QA, Parity & Regression Tests + Package v1 (dist/)
+        run: node scripts/verify_outputs.mjs
+
+      - name: Build v2 Naver Maps Dual-Engine Bundle (dist_v2/)
+        run: node scripts/build_v2.mjs
+
+      - name: Compose Combined Pages Artifact (root = v2, /v1 = v1)
+        run: |
+          mkdir -p pages_out/v1
+          cp -r dist_v2/. pages_out/
+          cp -r dist/. pages_out/v1/
+          touch pages_out/.nojekyll
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Combined Static Site Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './pages_out'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

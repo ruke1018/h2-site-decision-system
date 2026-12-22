@@ -1,0 +1,9 @@
+# H2-Site Decision System - Python Analytical Pipeline Requirements
+# Note: Core pipeline (src/run_all.py) runs with Python 3.10+ stdlib + optional numpy/pandas/matplotlib/h3
+pandas>=2.0.0
+numpy>=1.24.0
+scikit-learn>=1.3.0
+matplotlib>=3.7.0
+seaborn>=0.13.0
+h3>=3.7.6
+folium>=0.15.0

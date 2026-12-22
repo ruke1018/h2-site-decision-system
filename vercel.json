@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": "h2-site-decision-system",
+  "buildCommand": "node scripts/run_pipeline.mjs && node scripts/verify_outputs.mjs",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/data/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=300" }
+      ]
+    }
+  ]
+}
