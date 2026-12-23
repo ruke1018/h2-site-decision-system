@@ -1,0 +1,11 @@
+{
+  "source_kind": "synthetic",
+  "source_description": "v2 합성 CSV 재구성. 정적 특징은 과거 시점에 알려졌다고 가정. 증빙 상태 및 원가 임의 설정.",
+  "prediction_date": "2026-11-01",
+  "train_end": "2025-10",
+  "validation_end": "2026-04",
+  "discount_rate": 0.075,
+  "horizon_years": 10,
+  "connector_status": "BLOCKED_AUTH",
+  "connector_note": "BigValue live connection requires reauthentication; not used in model."
+}

@@ -1,0 +1,28 @@
+name: V3 pull request checks (no deployment)
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Existing v1/v2 regression checks
+        run: |
+          node scripts/run_pipeline.mjs
+          node scripts/verify_outputs.mjs
+          node scripts/build_v2.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install v3 dependencies
+        run: pip install -r v3/requirements.txt
+      - name: New input A/B, SQL guards and MCP protocol
+        run: python -m unittest discover -s v3/tests -v
