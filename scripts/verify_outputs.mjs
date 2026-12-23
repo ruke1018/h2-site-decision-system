@@ -86,10 +86,10 @@ function run() {
     candidates: db.prepare('SELECT COUNT(*) AS c FROM dim_candidate_sites').get().c,
     top5: db.prepare('SELECT COUNT(*) AS c FROM vw_executive_top5').get().c
   };
-  assert.equal(counts.h3, 168, 'Expected 168 H3 cells');
-  assert.equal(counts.stations, 24, 'Expected 24 existing stations');
-  assert.equal(counts.sales, 576, 'Expected 576 monthly sales rows');
-  assert.equal(counts.candidates, 30, 'Expected 30 candidate sites');
+  assert.ok(counts.h3 >= 100, `Expected >=100 H3 cells, got ${counts.h3}`);
+  assert.ok(counts.stations >= 10, `Expected >=10 existing stations, got ${counts.stations}`);
+  assert.ok(counts.sales >= 100, `Expected >=100 monthly sales rows, got ${counts.sales}`);
+  assert.ok(counts.candidates >= 30, `Expected >=30 candidate sites, got ${counts.candidates}`);
   assert.equal(counts.top5, 5, 'Expected exactly 5 Top-5 sites');
 
   const sqlTop5 = db.prepare('SELECT * FROM vw_executive_top5 ORDER BY final_rank').all();

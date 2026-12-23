@@ -1,22 +1,30 @@
 {
   "name": "h2-site-decision-system",
-  "version": "1.0.0",
-  "description": "수요·수익성·안전·인허가를 결합한 수소충전소 최적 입지 의사결정 시스템 (SQL + Python + H3 Spatial + Financial DCF + Web Dashboard + Executive Deck)",
+  "version": "2.1.0",
+  "description": "수요·수익성·안전·인허가를 결합한 수소충전소 최적 입지 의사결정 시스템 (Autonomous Agent + Docker + GitHub Actions + Naver Maps v3)",
   "type": "module",
   "scripts": {
     "pipeline": "node scripts/run_pipeline.mjs",
+    "pipeline:reset": "node scripts/run_pipeline.mjs --regenerate-seed",
     "verify": "node scripts/verify_outputs.mjs",
+    "build:v2": "node scripts/build_v2.mjs",
     "pptx": "node scripts/build_pptx.mjs",
-    "build": "node scripts/run_pipeline.mjs && node scripts/verify_outputs.mjs",
-    "build:all": "node scripts/run_pipeline.mjs && node scripts/verify_outputs.mjs && node scripts/build_pptx.mjs"
+    "agent:once": "node scripts/auto_agent.mjs --once",
+    "agent:force": "node scripts/auto_agent.mjs --once --force",
+    "agent:watch": "node scripts/auto_agent.mjs --watch",
+    "serve:v1": "node scripts/serve.mjs",
+    "serve:v2": "node scripts/serve_v2.mjs",
+    "build": "node scripts/auto_agent.mjs --once --force"
   },
   "keywords": [
     "hydrogen-station",
     "site-selection",
+    "autonomous-agent",
+    "docker",
     "h3-spatial",
     "financial-feasibility",
-    "kgs-safety",
-    "portfolio"
+    "naver-maps",
+    "kgs-safety"
   ],
   "license": "MIT"
 }

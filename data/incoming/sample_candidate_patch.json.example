@@ -1,0 +1,38 @@
+{
+  "description": "예시: 신규 후보지 1건 추가 및 음성군 수소버스 수요 증가(+4대) 반영 패치 (.example을 지우고 .json으로 저장하면 에이전트가 자동 분석합니다)",
+  "candidates": [
+    {
+      "site_id": "CAND-31",
+      "site_name": "평택 포승 국가산단 배관거점",
+      "region_sido": "경기도",
+      "region_sigungu": "평택시",
+      "address_summary": "경기도 평택시 포승읍 국가산업단지 수소배관 인접 간선도로변",
+      "lat": 36.978,
+      "lng": 126.872,
+      "h3_index": "AUTO",
+      "proposed_type": "상용대용량",
+      "supply_mode": "배관연계",
+      "zoning_type": "일반공업지역",
+      "land_area_sqm": 3200,
+      "road_lanes": 6,
+      "road_width_m": 26.0,
+      "turning_radius_ok": 1,
+      "dist_protected_1st_m": 72,
+      "dist_protected_2nd_m": 55,
+      "dist_railway_hazard_m": 90,
+      "can_install_barrier": 1,
+      "nearby_school_apt_cnt": 0,
+      "dist_ic_km": 1.3,
+      "dist_h2_hub_km": 2.2,
+      "land_price_krw_sqm": 980000,
+      "land_ownership": "지자체공유지",
+      "parcel_notes": "평택항 수소생산기지 2.2km 초인접 배관연계 + 지자체 공유지"
+    }
+  ],
+  "h3_patches": [
+    {
+      "region_sigungu": "음성군",
+      "fcev_bus_truck_add": 4
+    }
+  ]
+}

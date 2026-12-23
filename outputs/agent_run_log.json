@@ -1,0 +1,167 @@
+[
+  {
+    "executed_at": "2026-12-23T04:46:36.389Z",
+    "trigger_reason": "manual_force",
+    "hash_before": "712ae877cdbc5f19",
+    "hash_after": "3bb93a6e630c3db8",
+    "ingested_count": 0,
+    "quarantined_count": 0,
+    "top5": [
+      {
+        "rank": 1,
+        "site_id": "CAND-01",
+        "site_name": "평택 고덕 물류복합 거점",
+        "composite_score": 73.1,
+        "npv_sub50_eok": 14.41,
+        "irr_sub50_pct": 13.5,
+        "pred_daily_kg": 733.8
+      },
+      {
+        "rank": 2,
+        "site_id": "CAND-04",
+        "site_name": "천안 성환 북부물류 회랑",
+        "composite_score": 72.8,
+        "npv_sub50_eok": 17.79,
+        "irr_sub50_pct": 16.1,
+        "pred_daily_kg": 723.7
+      },
+      {
+        "rank": 3,
+        "site_id": "CAND-05",
+        "site_name": "음성 대소 중부물류 거점",
+        "composite_score": 69.9,
+        "npv_sub50_eok": 10.25,
+        "irr_sub50_pct": 14.3,
+        "pred_daily_kg": 730.8
+      },
+      {
+        "rank": 4,
+        "site_id": "CAND-03",
+        "site_name": "안성 원곡 물류허브IC 부지",
+        "composite_score": 64.5,
+        "npv_sub50_eok": 9.37,
+        "irr_sub50_pct": 12.9,
+        "pred_daily_kg": 806.7
+      },
+      {
+        "rank": 5,
+        "site_id": "CAND-02",
+        "site_name": "청주 오창 테크노폴리스IC 거점",
+        "composite_score": 64.2,
+        "npv_sub50_eok": 7.4,
+        "irr_sub50_pct": 11.3,
+        "pred_daily_kg": 759.6
+      }
+    ]
+  },
+  {
+    "executed_at": "2026-12-23T04:46:01.962Z",
+    "trigger_reason": "incoming_data_ingested",
+    "hash_before": "3bb93a6e630c3db8",
+    "hash_after": "712ae877cdbc5f19",
+    "ingested_count": 1,
+    "quarantined_count": 1,
+    "top5": [
+      {
+        "rank": 1,
+        "site_id": "CAND-31",
+        "site_name": "평택 포승 국가산단 배관거점",
+        "composite_score": 76.1,
+        "npv_sub50_eok": 20.47,
+        "irr_sub50_pct": 19.3,
+        "pred_daily_kg": 715.3
+      },
+      {
+        "rank": 2,
+        "site_id": "CAND-01",
+        "site_name": "평택 고덕 물류복합 거점",
+        "composite_score": 72.7,
+        "npv_sub50_eok": 14.45,
+        "irr_sub50_pct": 13.6,
+        "pred_daily_kg": 734.3
+      },
+      {
+        "rank": 3,
+        "site_id": "CAND-04",
+        "site_name": "천안 성환 북부물류 회랑",
+        "composite_score": 72.4,
+        "npv_sub50_eok": 17.85,
+        "irr_sub50_pct": 16.1,
+        "pred_daily_kg": 724.3
+      },
+      {
+        "rank": 4,
+        "site_id": "CAND-05",
+        "site_name": "음성 대소 중부물류 거점",
+        "composite_score": 69.4,
+        "npv_sub50_eok": 10.23,
+        "irr_sub50_pct": 14.3,
+        "pred_daily_kg": 730.5
+      },
+      {
+        "rank": 5,
+        "site_id": "CAND-03",
+        "site_name": "안성 원곡 물류허브IC 부지",
+        "composite_score": 64,
+        "npv_sub50_eok": 9.39,
+        "irr_sub50_pct": 12.9,
+        "pred_daily_kg": 806.9
+      }
+    ]
+  },
+  {
+    "executed_at": "2026-12-23T04:46:00.708Z",
+    "trigger_reason": "manual_force",
+    "hash_before": null,
+    "hash_after": "3bb93a6e630c3db8",
+    "ingested_count": 0,
+    "quarantined_count": 0,
+    "top5": [
+      {
+        "rank": 1,
+        "site_id": "CAND-01",
+        "site_name": "평택 고덕 물류복합 거점",
+        "composite_score": 73.1,
+        "npv_sub50_eok": 14.41,
+        "irr_sub50_pct": 13.5,
+        "pred_daily_kg": 733.8
+      },
+      {
+        "rank": 2,
+        "site_id": "CAND-04",
+        "site_name": "천안 성환 북부물류 회랑",
+        "composite_score": 72.8,
+        "npv_sub50_eok": 17.79,
+        "irr_sub50_pct": 16.1,
+        "pred_daily_kg": 723.7
+      },
+      {
+        "rank": 3,
+        "site_id": "CAND-05",
+        "site_name": "음성 대소 중부물류 거점",
+        "composite_score": 69.9,
+        "npv_sub50_eok": 10.25,
+        "irr_sub50_pct": 14.3,
+        "pred_daily_kg": 730.8
+      },
+      {
+        "rank": 4,
+        "site_id": "CAND-03",
+        "site_name": "안성 원곡 물류허브IC 부지",
+        "composite_score": 64.5,
+        "npv_sub50_eok": 9.37,
+        "irr_sub50_pct": 12.9,
+        "pred_daily_kg": 806.7
+      },
+      {
+        "rank": 5,
+        "site_id": "CAND-02",
+        "site_name": "청주 오창 테크노폴리스IC 거점",
+        "composite_score": 64.2,
+        "npv_sub50_eok": 7.4,
+        "irr_sub50_pct": 11.3,
+        "pred_daily_kg": 759.6
+      }
+    ]
+  }
+]

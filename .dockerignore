@@ -1,0 +1,9 @@
+node_modules/
+.git/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.vscode/
+dist/
+dist_v2/

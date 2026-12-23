@@ -38,6 +38,7 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(fullPath).pipe(res);
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`H2-Site Decision System live preview running at http://127.0.0.1:${PORT}`);
+const HOST = process.env.HOST || '127.0.0.1';
+server.listen(PORT, HOST, () => {
+  console.log(`H2-Site Decision System live preview running at http://${HOST}:${PORT}`);
 });

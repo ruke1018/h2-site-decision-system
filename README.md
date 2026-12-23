@@ -80,20 +80,23 @@ h2-site-decision-system/
 
 ---
 
-## 4. 로컬 실행 방법
+## 4. 자율 분석 에이전트 · Docker · CI/CD 자동 실행
+
+지도 자료(`data/raw/*.csv`, `data/incoming/*.json`)나 외부 공공 API 피드가 변경되면 **자동 감지 → 스키마 검증(오류 파일 `data/quarantine/` 격리) → SQLite·H3·ML·KGS·DCF 재분석 → 변경 리포트(`outputs/latest_change_report.md`) → `v1`/`v2` 자동 재배포**가 수행됩니다. (상세: `docs/05_자동화_에이전트_도커_운영가이드.md`)
 
 ```bash
-# 전체 파이프라인 실행 + QA 검증 + v1 & v2 빌드
-node scripts/run_pipeline.mjs
-node scripts/verify_outputs.mjs
-node scripts/build_v2.mjs
+# 1) Docker Compose 상시 감시 에이전트 + v1/v2 웹 서버 일괄 실행
+docker compose up -d --build
 
-# 로컬 서버 실행
-node scripts/serve.mjs      # v1: http://127.0.0.1:4173
-node scripts/serve_v2.mjs   # v2: http://127.0.0.1:4174 (네이버 지도 API v3 연동)
+# 2) 로컬 무도커(Zero-Docker) 실행
+node scripts/auto_agent.mjs --once       # 1회 변경감지 및 재분석
+node scripts/auto_agent.mjs --watch      # 로컬 상시 감시 데몬
+node scripts/serve.mjs                   # v1: http://127.0.0.1:4173
+node scripts/serve_v2.mjs                # v2: http://127.0.0.1:4174 (네이버 지도 API v3 연동)
 ```
-- Windows 원클릭 런처: `실행하기_로컬서버.bat` (v1) · `실행하기_v2_네이버지도.bat` (v2)
-- Python 환경 검증: `python src/run_all.py`
+- **GitHub Actions 24/7 클라우드 자동화**: `data/raw/**`·`data/incoming/**` 푸시 시 즉시, 그리고 매주 월요일 06:00 KST(`cron`) 자동 재분석·변경 요약(Job Summary)·GitHub Pages 재배포 수행
+- **Windows 원클릭 런처**: `실행하기_자동분석_에이전트.bat` · `실행하기_로컬서버.bat` (v1) · `실행하기_v2_네이버지도.bat` (v2)
+- **Python 환경 검증**: `python src/run_all.py`
 
 ---
 

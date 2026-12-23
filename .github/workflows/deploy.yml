@@ -1,12 +1,36 @@
-name: Build, Verify & Deploy H2-Site Decision System (v1 + v2)
+name: Autonomous Data Sync, Re-Analysis & Pages Deploy (v1 + v2)
 
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'data/raw/**'
+      - 'data/incoming/**'
+      - 'sql/**'
+      - 'scripts/**'
+      - 'web/**'
+      - 'web_v2/**'
+      - '.github/workflows/deploy.yml'
+  # 매주 월요일 오전 06:00 KST (UTC 일요일 21:00) 자동 데이터 점검·재분석·재배포
+  schedule:
+    - cron: '0 21 * * 0'
   workflow_dispatch:
+    inputs:
+      force_reanalyze:
+        description: '변경이 없어도 전체 파이프라인 강제 재분석'
+        required: false
+        default: 'true'
+        type: choice
+        options: ['true', 'false']
+      regenerate_seed:
+        description: 'Seed(2026) 기준 원천 데이터 초기화 여부'
+        required: false
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -15,7 +39,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-verify-deploy:
+  autonomous-analyze-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -30,14 +54,44 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Run Analytical Pipeline (SQLite Mart + H3 + Ridge ML + KGS Rules + 10Y DCF)
-        run: node scripts/run_pipeline.mjs
+      - name: Run Autonomous Ingestion & Re-Analysis Agent
+        env:
+          H2_REMOTE_FEED_URL: ${{ secrets.H2_REMOTE_FEED_URL }}
+        run: |
+          FLAGS="--once"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.regenerate_seed }}" = "true" ]; then
+            FLAGS="$FLAGS --regenerate-seed --force"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_reanalyze }}" = "true" ]; then
+            FLAGS="$FLAGS --force"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            FLAGS="$FLAGS --force"
+          fi
+          node scripts/auto_agent.mjs $FLAGS
+          # Ensure dist/ and dist_v2/ are always built even when hash was unchanged on schedule
+          if [ ! -d "dist_v2" ] || [ ! -d "dist" ]; then
+            node scripts/verify_outputs.mjs
+            node scripts/build_v2.mjs
+          fi
 
-      - name: Run Automated QA, Parity & Regression Tests + Package v1 (dist/)
-        run: node scripts/verify_outputs.mjs
+      - name: Publish Executive Change Report to Job Summary
+        run: |
+          if [ -f "outputs/latest_change_report.md" ]; then
+            cat outputs/latest_change_report.md >> $GITHUB_STEP_SUMMARY
+          else
+            echo "No change report generated in this run." >> $GITHUB_STEP_SUMMARY
+          fi
 
-      - name: Build v2 Naver Maps Dual-Engine Bundle (dist_v2/)
-        run: node scripts/build_v2.mjs
+      - name: Auto-Commit Updated Data Marts & Change Report (when data changed)
+        run: |
+          git config user.name "h2-site-auto-agent[bot]"
+          git config user.email "h2-site-auto-agent[bot]@users.noreply.github.com"
+          git add data/raw data/mart data/h2_decision.db data/processed data/quarantine outputs web/data || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(agent): auto re-analyze updated map/site data [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "No repository data diff to commit."
+          fi
 
       - name: Compose Combined Pages Artifact (root = v2, /v1 = v1)
         run: |

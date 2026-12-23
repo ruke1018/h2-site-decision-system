@@ -15,7 +15,9 @@
     "H2_COST_PIPE": 6050,
     "VAR_POWER_COST": 320,
     "RIDGE_LAMBDA": 1.2,
-    "DISCLAIMER": "본 데이터셋은 국내 공공데이터(H2NBIZ·국토부·VWorld·KGS 기준) 스키마와 공표 벤치마크 파라미터를 반영해 시드(2026) 기반으로 생성한 포트폴리오 시연용 합성 데이터이며, 도로 이동거리는 직선거리×1.28 추정치입니다."
+    "DISCLAIMER": "본 데이터셋은 국내 공공데이터(H2NBIZ·국토부·VWorld·KGS 기준) 스키마와 공표 벤치마크 파라미터를 반영해 시드(2026) 기반으로 생성한 포트폴리오 시연용 합성 데이터이며, 도로 이동거리는 직선거리×1.28 추정치입니다.",
+    "DATA_FINGERPRINT": "4ca371fc6a5c",
+    "INPUT_MODE": "REGENERATE_SEED"
   },
   "summary_kpis": {
     "h3_cell_count": 168,

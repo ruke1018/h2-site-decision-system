@@ -13,6 +13,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
@@ -116,6 +117,76 @@ function writeCsv(filePath, rows) {
     lines.push(headers.map((h) => csvEscape(row[h])).join(','));
   }
   fs.writeFileSync(filePath, '\uFEFF' + lines.join('\n'), 'utf8');
+}
+
+function parseCsvText(text) {
+  const clean = text.replace(/^\uFEFF/, '');
+  const rows = [];
+  let cur = '';
+  let inQuotes = false;
+  let row = [];
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (inQuotes) {
+      if (ch === '"' && clean[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cur += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(cur);
+        cur = '';
+      } else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && clean[i + 1] === '\n') i++;
+        row.push(cur);
+        if (row.some((cell) => cell !== '')) rows.push(row);
+        row = [];
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+  }
+  row.push(cur);
+  if (row.some((cell) => cell !== '')) rows.push(row);
+  if (rows.length < 2) return [];
+  const headers = rows[0].map((h) => h.trim());
+  return rows.slice(1).map((cols) => {
+    const obj = {};
+    headers.forEach((h, idx) => {
+      obj[h] = cols[idx] !== undefined ? cols[idx] : '';
+    });
+    return obj;
+  });
+}
+
+function readCsvTyped(filePath, numFields, intFields = []) {
+  const raw = parseCsvText(fs.readFileSync(filePath, 'utf8'));
+  const numSet = new Set(numFields);
+  const intSet = new Set(intFields);
+  return raw.map((r) => {
+    const out = { ...r };
+    for (const k of Object.keys(out)) {
+      if (intSet.has(k)) out[k] = parseInt(out[k], 10);
+      else if (numSet.has(k)) out[k] = parseFloat(out[k]);
+    }
+    return out;
+  });
+}
+
+function computeRawFingerprint(rawPaths) {
+  const hash = crypto.createHash('sha256');
+  for (const p of rawPaths) {
+    hash.update(path.basename(p));
+    hash.update(fs.readFileSync(p));
+  }
+  return hash.digest('hex').slice(0, 12);
 }
 
 // ============================================================================
@@ -1441,12 +1512,53 @@ const FIELD_CHECKLIST = [
 // 10. Main Execution & Persistence (CSV + SQLite + JSON + Web JS Bundle)
 // ============================================================================
 function main() {
-  console.log('=== H2-Site Decision System Pipeline Start ===');
+  const args = new Set(process.argv.slice(2));
+  const forceRegenerate = args.has('--regenerate-seed');
+  const rawFiles = {
+    h3: path.join(ROOT, 'data/raw/dim_h3_grid.csv'),
+    stations: path.join(ROOT, 'data/raw/dim_existing_stations.csv'),
+    sales: path.join(ROOT, 'data/raw/fact_monthly_sales.csv'),
+    candidates: path.join(ROOT, 'data/raw/dim_candidate_sites.csv')
+  };
+  const allRawExist = Object.values(rawFiles).every((p) => fs.existsSync(p));
+  const useExistingRaw = !forceRegenerate && allRawExist;
 
-  const h3Grid = generateH3Grid();
-  const existingStations = generateExistingStations(h3Grid);
-  const monthlySales = generateMonthlySales(existingStations, h3Grid);
-  const candidateSites = generateCandidateSites(h3Grid);
+  console.log(`=== H2-Site Decision System Pipeline Start (mode=${useExistingRaw ? 'EXISTING_RAW_CSV' : 'REGENERATE_SEED'}) ===`);
+
+  let h3Grid, existingStations, monthlySales, candidateSites;
+  if (useExistingRaw) {
+    h3Grid = readCsvTyped(
+      rawFiles.h3,
+      ['center_lat', 'center_lng', 'industrial_idx', 'commercial_idx', 'population_density'],
+      ['fcev_passenger_cnt', 'fcev_bus_truck_cnt', 'aadt_traffic', 'land_price_krw_sqm']
+    );
+    existingStations = readCsvTyped(
+      rawFiles.stations,
+      ['lat', 'lng', 'daily_capacity_kg'],
+      ['dispenser_cnt', 'open_year', 'selling_price_krw_kg', 'h2_cost_krw_kg']
+    ).map((st) => ({
+      ...st,
+      h3_index: st.h3_index && st.h3_index !== 'AUTO' ? st.h3_index : findNearestH3(st.lat, st.lng, h3Grid)
+    }));
+    monthlySales = readCsvTyped(
+      rawFiles.sales,
+      ['dispensed_kg', 'daily_avg_kg', 'bus_share_pct', 'downtime_hours', 'utilization_pct'],
+      ['revenue_krw', 'operating_days']
+    );
+    candidateSites = readCsvTyped(
+      rawFiles.candidates,
+      ['lat', 'lng', 'road_width_m', 'dist_protected_1st_m', 'dist_protected_2nd_m', 'dist_railway_hazard_m', 'dist_ic_km', 'dist_h2_hub_km'],
+      ['land_area_sqm', 'road_lanes', 'turning_radius_ok', 'can_install_barrier', 'nearby_school_apt_cnt', 'land_price_krw_sqm']
+    ).map((c) => ({
+      ...c,
+      h3_index: c.h3_index && c.h3_index !== 'AUTO' ? c.h3_index : findNearestH3(c.lat, c.lng, h3Grid)
+    }));
+  } else {
+    h3Grid = generateH3Grid();
+    existingStations = generateExistingStations(h3Grid);
+    monthlySales = generateMonthlySales(existingStations, h3Grid);
+    candidateSites = generateCandidateSites(h3Grid);
+  }
 
   const h3DemandGap = computeH3DemandGap(h3Grid, existingStations);
   const { forecasts, modelEval } = runDemandForecastModel(existingStations, monthlySales, candidateSites, h3Grid);
@@ -1460,11 +1572,19 @@ function main() {
   const finMap = new Map(financialRows.map((r) => [r.site_id, r]));
   const decisionMart = buildDecisionMart(candidateSites, h3GapMap, forecastMap, regMap, finMap);
 
-  // 1) Write Raw & Mart CSVs
-  writeCsv(path.join(ROOT, 'data/raw/dim_h3_grid.csv'), h3Grid);
-  writeCsv(path.join(ROOT, 'data/raw/dim_existing_stations.csv'), existingStations);
-  writeCsv(path.join(ROOT, 'data/raw/fact_monthly_sales.csv'), monthlySales);
-  writeCsv(path.join(ROOT, 'data/raw/dim_candidate_sites.csv'), candidateSites);
+  // 1) Write Raw (only when regenerating or normalizing AUTO h3_index) & Mart CSVs
+  writeCsv(rawFiles.h3, h3Grid);
+  writeCsv(rawFiles.stations, existingStations);
+  writeCsv(rawFiles.sales, monthlySales);
+  writeCsv(rawFiles.candidates, candidateSites);
+
+  const dataFingerprint = computeRawFingerprint([rawFiles.h3, rawFiles.stations, rawFiles.sales, rawFiles.candidates]);
+  const runMeta = {
+    ...CONFIG,
+    EXECUTED_AT: useExistingRaw ? new Date().toISOString() : CONFIG.EXECUTED_AT,
+    DATA_FINGERPRINT: dataFingerprint,
+    INPUT_MODE: useExistingRaw ? 'EXISTING_RAW_CSV' : 'REGENERATE_SEED'
+  };
 
   writeCsv(path.join(ROOT, 'data/mart/mart_h3_demand_gap.csv'), h3DemandGap);
   writeCsv(path.join(ROOT, 'data/mart/mart_candidate_forecasts.csv'), forecasts);
@@ -1500,15 +1620,15 @@ function main() {
   }
 
   bulkInsert('meta_pipeline_runs', [{
-    run_id: CONFIG.RUN_ID,
-    executed_at: CONFIG.EXECUTED_AT,
-    seed: CONFIG.SEED,
-    data_version: CONFIG.DATA_VERSION,
-    model_version: CONFIG.MODEL_VERSION,
-    detour_factor: CONFIG.DETOUR_FACTOR,
-    wacc_rate: CONFIG.WACC,
-    base_subsidy_rate: CONFIG.BASE_SUBSIDY_RATE,
-    data_disclaimer: CONFIG.DISCLAIMER
+    run_id: `${runMeta.RUN_ID}-${runMeta.DATA_FINGERPRINT.slice(0, 6)}`,
+    executed_at: runMeta.EXECUTED_AT,
+    seed: runMeta.SEED,
+    data_version: `${runMeta.DATA_VERSION} (${runMeta.DATA_FINGERPRINT})`,
+    model_version: runMeta.MODEL_VERSION,
+    detour_factor: runMeta.DETOUR_FACTOR,
+    wacc_rate: runMeta.WACC,
+    base_subsidy_rate: runMeta.BASE_SUBSIDY_RATE,
+    data_disclaimer: runMeta.DISCLAIMER
   }]);
   bulkInsert('dim_h3_grid', h3Grid);
   bulkInsert('dim_existing_stations', existingStations);
@@ -1584,7 +1704,7 @@ function main() {
   };
 
   const dashboardPayload = {
-    metadata: CONFIG,
+    metadata: runMeta,
     summary_kpis: summaryKpis,
     model_eval: modelEval,
     sql_views: {

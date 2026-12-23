@@ -1,0 +1,17 @@
+{
+  "last_executed_at": "2026-12-23T04:46:36.389Z",
+  "workspace_hash": "3bb93a6e630c3db8",
+  "trigger_reason": "manual_force",
+  "candidate_total": 30,
+  "top5_ids": [
+    "CAND-01",
+    "CAND-04",
+    "CAND-05",
+    "CAND-03",
+    "CAND-02"
+  ],
+  "last_ingest": {
+    "processed": [],
+    "quarantined": []
+  }
+}
