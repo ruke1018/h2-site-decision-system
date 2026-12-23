@@ -39,15 +39,17 @@
   // =========================================================================
   function renderHeader() {
     const m = DATA.metadata;
+    const updatedShort = (m.EXECUTED_AT || '').replace('T', ' ').slice(0, 16);
+    const dataHash = m.DATA_FINGERPRINT || 'seed2026';
     document.getElementById('meta-pills').innerHTML = `
-      <span class="meta-pill">Version <strong>v2.0 (Naver)</strong></span>
-      <span class="meta-pill">Run ID <strong>${m.RUN_ID}</strong></span>
-      <span class="meta-pill">Model <strong>${m.MODEL_VERSION}</strong></span>
+      <span class="meta-pill">Version <strong>v2.1 (Auto-Agent)</strong></span>
+      <span class="meta-pill">Data Hash <strong>${dataHash}</strong></span>
+      <span class="meta-pill">Updated <strong>${updatedShort}</strong></span>
       <span class="meta-pill">WACC <strong>${(m.WACC * 100).toFixed(1)}%</strong></span>
     `;
     document.getElementById('disclaimer-banner').innerHTML = `
       <div><strong>데이터·추정 고지:</strong> ${m.DISCLAIMER}</div>
-      <span class="badge badge-naver">Dual GIS: Vector + Naver v3</span>
+      <span class="badge badge-naver">Auto-Agent · Dual GIS (Vector + Naver v3)</span>
     `;
     const originEl = document.getElementById('guide-origin-url');
     if (originEl && window.location.protocol.startsWith('http')) {

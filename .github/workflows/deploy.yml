@@ -10,6 +10,8 @@ on:
       - 'scripts/**'
       - 'web/**'
       - 'web_v2/**'
+      - 'Dockerfile'
+      - 'docker-compose.yml'
       - '.github/workflows/deploy.yml'
   # 매주 월요일 오전 06:00 KST (UTC 일요일 21:00) 자동 데이터 점검·재분석·재배포
   schedule:
@@ -111,3 +113,15 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  docker-build-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Autonomous Agent Docker Image
+        run: docker build -t h2-site-decision-system:ci .
+
+      - name: Run QA & Regression Verification Inside Docker Container
+        run: docker run --rm h2-site-decision-system:ci node scripts/verify_outputs.mjs
