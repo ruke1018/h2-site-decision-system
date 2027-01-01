@@ -124,3 +124,6 @@ python python/run_pipeline.py
 - vw_executive_top5에서 순위 1~5의 5개 행 확인
 
 재구축 DB는 별도 경로에 생성하며 기존 DB나 Java/Node 웹 구현을 수정하지 않는다.
+
+## 현재 Python 이관 범위와 다음 단계
+현재 Python 빌더는 원천 CSV 4종과 이미 산출된 분석 마트 CSV 5종을 관계형 스키마로 적재하고, SQL 분석 뷰 및 DB 무결성을 재생성·검증한다. H3 수요공백 및 규제 규칙의 Python 구현은 기존 src/run_all.py에 존재하지만, 새 DB 빌더가 이 함수들을 호출해 마트 값을 재계산하지는 않는다. Ridge 학습/예측, 10년 DCF, 종합 점수의 완전한 Python 재계산은 아직 기존 Node.js 파이프라인에 남아 있다. 다음 이관 단계에서는 각 도메인 계산을 Python 모듈로 옮긴 뒤 기존 CSV/DB 결과와 허용 오차 기반 회귀 비교를 수행해야 한다.
