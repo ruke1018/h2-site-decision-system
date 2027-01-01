@@ -103,3 +103,53 @@ node scripts/serve_v2.mjs                # v2: http://127.0.0.1:4174 (네이버 
 ## 5. 데이터 투명성 및 가정 고지
 - 본 프로젝트의 데이터는 국내 공공데이터(H2NBIZ·국토부·VWorld·KGS 기준) 스키마와 공표 벤치마크를 반영한 **시드(`2026`) 기반 합성 데이터**입니다.
 - 도로 이동거리는 `Haversine 직선거리 × 1.28` 추정치를 사용했으며, 실무 투입 시 `data/raw/*.csv`를 실제 공공데이터와 Kakao/TMAP 내비 API로 1:1 교체할 수 있습니다.
+
+
+---
+
+## 10. 데이터베이스 관계망과 Python 데이터 파이프라인
+
+기존 구현과 원본 산출물은 유지하고, Python 데이터 엔지니어링 계층을 독립 실행 가능한 형태로 추가했습니다. 데이터 모델의 상세 ERD와 데이터 계보는 [docs/06_데이터베이스_ERD_및_데이터계보.md](docs/06_데이터베이스_ERD_및_데이터계보.md)를 참고하세요.
+
+### 데이터 관계 한눈에 보기
+
+~~~mermaid
+erDiagram
+    DIM_H3_GRID ||--o{ DIM_EXISTING_STATIONS : contains
+    DIM_H3_GRID ||--o{ DIM_CANDIDATE_SITES : locates
+    DIM_EXISTING_STATIONS ||--o{ FACT_MONTHLY_SALES : records
+    DIM_H3_GRID ||--|| MART_H3_DEMAND_GAP : scores
+    DIM_CANDIDATE_SITES ||--o| MART_CANDIDATE_FORECASTS : predicts
+    DIM_CANDIDATE_SITES ||--o| MART_REGULATORY_AUDIT : audits
+    DIM_CANDIDATE_SITES ||--o| MART_FINANCIAL_FEASIBILITY : evaluates
+    DIM_CANDIDATE_SITES ||--o| MART_SITE_DECISION : ranks
+~~~
+
+### 데이터 모델
+- **Dimension**: dim_h3_grid, dim_existing_stations, dim_candidate_sites
+- **Fact**: fact_monthly_sales — 충전소 × 월 단위 실적
+- **Analytics Mart**: H3 수요공백, 충전량 예측, 규제 감사, 재무 타당성, 최종 의사결정
+- **Primary / Foreign Key**: h3_index, station_id, site_id, (sale_ym, station_id)를 통해 데이터의 연결 구조와 분석 단위를 명시합니다.
+
+### Python으로 전체 데이터마트 재구축
+기존 data/h2_decision.db는 그대로 보존합니다. 새 Python 파이프라인은 원천 CSV 4종과 분석 마트 CSV 5종을 FK 순서에 맞춰 적재하고 분석 뷰를 생성합니다.
+
+~~~bash
+python python/run_pipeline.py
+~~~
+
+기본 출력: data/processed/h2_decision_python.db
+
+검증 항목:
+1. 원천·마트별 행 수
+2. SQLite Foreign Key 제약조건 위반
+3. SQLite integrity_check
+4. vw_executive_top5의 1~5위 후보지 출력
+
+이 파이프라인은 저장소에 포함된 CSV 데이터셋을 재현하는 로컬 빌더입니다. 원천 CSV가 바뀌면 같은 스키마로 재실행할 수 있으며, 외부 실데이터 API를 자동 수집한다고 주장하지 않습니다. 현재 데이터는 Seed=2026 합성·벤치마크 데이터입니다.
+
+### 포트폴리오 관점의 핵심
+이 프로젝트의 핵심은 지도에 후보지를 표시하는 데 그치지 않습니다. **공간 셀(H3)–운영 충전소–월별 판매 실적–신규 후보지–규제 적합성–투자 타당성–최종 순위**를 관계형 데이터 모델로 연결하고, 각 분석 결과가 어떤 원천 데이터와 키를 통해 생성되는지 추적할 수 있도록 설계한 것입니다.
+
+
+> **구현 범위 고지:** 현재 Python 빌더는 원천 CSV와 기존 분석 마트 CSV를 관계형 SQLite로 재구축하고 무결성을 검증합니다. Ridge 학습·교차검증, 예측값 생성, 10년 DCF, 최종 가중치 산정의 원천 계산은 아직 기존 Node.js 파이프라인이 담당합니다. 분석 로직까지 Python으로 완전 이관하는 작업은 다음 단계이며, 현재 단계에서 이를 Python이 전부 재계산한다고 표현하지 않습니다.

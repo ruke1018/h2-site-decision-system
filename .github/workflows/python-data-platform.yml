@@ -1,0 +1,35 @@
+name: Python Data Platform QA
+
+on:
+  push:
+    branches: [ main, feature/python-data-science-layer ]
+    paths:
+      - 'python/**'
+      - 'data/raw/**'
+      - 'data/mart/**'
+      - 'sql/**'
+      - '.github/workflows/python-data-platform.yml'
+  pull_request:
+    paths:
+      - 'python/**'
+      - 'data/raw/**'
+      - 'data/mart/**'
+      - 'sql/**'
+      - '.github/workflows/python-data-platform.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild SQLite mart from CSV
+        run: python python/run_pipeline.py
+      - name: Verify existing Python analytical runner
+        run: python src/run_all.py
